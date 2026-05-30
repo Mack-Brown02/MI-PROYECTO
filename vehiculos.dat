@@ -1,0 +1,30 @@
+[
+    {
+        "id": 3,
+        "modelo": "CIVIC",
+        "descripcion": "HONDA",
+        "color": "NEGRO",
+        "anio": 2016
+    },
+    {
+        "id": 4,
+        "modelo": "CRV",
+        "descripcion": "HONDA",
+        "color": "BLANCO",
+        "anio": 2018
+    },
+    {
+        "id": 5,
+        "modelo": "JETTA",
+        "descripcion": "WOLKSWAGEN",
+        "color": "GRIS",
+        "anio": 2020
+    },
+    {
+        "id": 6,
+        "modelo": "CRV",
+        "descripcion": "HONDA",
+        "color": "AZUL",
+        "anio": 2010
+    }
+]

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Vehículos</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 { color: #333; }
+    form, table { margin-bottom: 20px; }
+    input, button { padding: 8px; margin: 4px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 8px; border: 1px solid #ddd; text-align: left; }
+  </style>
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(
+        135deg,
+        #001f54,
+        #034078,
+        #1282a2,
+        #06d6a0
+    );
+    min-height:100vh;
+    padding:30px;
+}
+
+h1{
+    text-align:center;
+    color:white;
+    background:linear-gradient(90deg,#ff006e,#fb5607);
+    padding:20px;
+    border-radius:15px;
+    margin-bottom:25px;
+    font-size:40px;
+    box-shadow:0 5px 20px rgba(0,0,0,0.4);
+}
+
+h2{
+    color:white;
+    margin-bottom:15px;
+}
+
+#crear{
+    background:linear-gradient(
+        135deg,
+        #8338ec,
+        #3a86ff
+    );
+    padding:25px;
+    border-radius:20px;
+    margin-bottom:25px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.4);
+}
+
+#listar{
+    background:linear-gradient(
+        135deg,
+        #06d6a0,
+        #118ab2
+    );
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.4);
+}
+
+input{
+    width:220px;
+    padding:12px;
+    margin:8px;
+    border:none;
+    border-radius:10px;
+    font-size:15px;
+    background:white;
+}
+
+input:focus{
+    outline:none;
+    box-shadow:0 0 15px yellow;
+}
+
+button{
+    border:none;
+    padding:12px 18px;
+    margin:5px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.08);
+}
+
+button[type="submit"]{
+    background:#ffbe0b;
+    color:black;
+}
+
+#btn-listar{
+    background:#ff006e;
+    color:white;
+}
+
+table{
+    width:100%;
+    margin-top:15px;
+    border-collapse:collapse;
+    background:white;
+    border-radius:15px;
+    overflow:hidden;
+}
+
+th{
+    background:#001f54;
+    color:white;
+    padding:15px;
+    font-size:16px;
+}
+
+td{
+    padding:12px;
+    text-align:center;
+}
+
+tr:nth-child(even){
+    background:#caf0f8;
+}
+
+tr:nth-child(odd){
+    background:#ffffff;
+}
+
+tr:hover{
+    background:#90e0ef;
+}
+
+td button:nth-child(1){
+    background:#3a86ff;
+    color:white;
+}
+
+td button:nth-child(2){
+    background:#ffbe0b;
+    color:black;
+}
+
+td button:nth-child(3){
+    background:#ef233c;
+    color:white;
+}
+
+footer{
+    color:white;
+    text-align:center;
+    margin-top:20px;
+}
+</style>
+
+</style>
+
+</style>
+</head>
+<body>
+  <h1>CRUD de Vehículos</h1>
+
+  <section id="crear">
+    <h2>Crear Vehículo</h2>
+    <form id="form-crear">
+      <input type="text" id="modelo" placeholder="Modelo" required />
+      <input type="text" id="descripcion" placeholder="Descripción" required />
+      <input type="text" id="color" placeholder="Color" required />
+      <input type="number" id="anio" placeholder="Año" required />
+      <button type="submit">Crear</button>
+    </form>
+  </section>
+
+  <section id="listar">
+    <h2>Lista de Vehículos</h2>
+    <button id="btn-listar">Refrescar lista</button>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Modelo</th><th>Descripción</th><th>Color</th><th>Año</th><th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-vehiculos"></tbody>
+    </table>
+  </section>
+
+  <script>
+    const API = 'http://localhost:8080';
+
+    // Crear
+    document.getElementById('form-crear').addEventListener('submit', async e => {
+      e.preventDefault();
+      const data = {
+        modelo: document.getElementById('modelo').value,
+        descripcion: document.getElementById('descripcion').value,
+        color: document.getElementById('color').value,
+        anio: parseInt(document.getElementById('anio').value)
+      };
+      const resp = await fetch(`${API}/vehiculo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (resp.ok) {
+        alert('Vehículo creado correctamente');
+        listarVehiculos();
+      } else {
+        alert('Error al crear vehículo');
+      }
+    });
+
+    // Listar
+    document.getElementById('btn-listar').addEventListener('click', listarVehiculos);
+    async function listarVehiculos() {
+      const resp = await fetch(`${API}/vehiculos`);
+      const lista = await resp.json();
+      const tbody = document.getElementById('tbody-vehiculos');
+      tbody.innerHTML = '';
+      lista.forEach(v => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${v.id}</td>
+          <td>${v.modelo}</td>
+          <td>${v.descripcion}</td>
+          <td>${v.color}</td>
+          <td>${v.anio}</td>
+          <td>
+            <button onclick="ver(${v.id})">Ver</button>
+            <button onclick="editar(${v.id})">Editar</button>
+            <button onclick="eliminar(${v.id})">Eliminar</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Ver
+    window.ver = async id => {
+      const resp = await fetch(`${API}/vehiculo/${id}`);
+      if (resp.ok) {
+        const v = await resp.json();
+        alert(JSON.stringify(v, null, 2));
+      } else {
+        alert('Vehículo no encontrado');
+      }
+    };
+
+    // Eliminar
+    window.eliminar = async id => {
+      if (!confirm('¿Seguro que desea eliminar el vehículo?')) return;
+      const resp = await fetch(`${API}/vehiculo/${id}`, { method: 'DELETE' });
+      if (resp.ok) {
+        alert('Vehículo eliminado');
+        listarVehiculos();
+      } else {
+        alert('Error al eliminar');
+      }
+    };
+
+    // Editar
+    window.editar = async id => {
+      const respGet = await fetch(`${API}/vehiculo/${id}`);
+      if (!respGet.ok) { return alert('No se pudo obtener datos'); }
+      const v = await respGet.json();
+      const modelo = prompt('Modelo:', v.modelo);
+      const descripcion = prompt('Descripción:', v.descripcion);
+      const color = prompt('Color:', v.color);
+      const anio = parseInt(prompt('Año:', v.anio));
+      const data = { modelo, descripcion, color, anio };
+      const respPut = await fetch(`${API}/vehiculo/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (respPut.ok) {
+        alert('Vehículo actualizado');
+        listarVehiculos();
+      } else {
+        alert('Error al actualizar');
+      }
+    };
+
+    // Cargar lista al iniciar
+    listarVehiculos();
+  </script>
+</body>
+</html>
